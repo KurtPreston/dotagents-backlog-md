@@ -57,6 +57,14 @@ Title each link in the task's notes instead, so a reader can tell links apart wi
 
 - `backlog` splits reference values on commas, so repeat the flag for each link instead of joining links with commas.
 
+### Dependencies
+
+Model ordering between tasks with `--dep TASK-ID` (repeatable on `create` and `edit`) instead of leaving follow-ups buried in notes or open threads.
+
+- **Proactively propose follow-ups:** When a session surfaces work that must wait on a PR, a deploy, or another task — such as running a backfill after deploy, enabling a PR once another repo's PR merges, or following up in Slack once a fix lands — propose creating a `Waiting` task with `--dep <blocker>` and its `--ref` links, and ask for a quick OK rather than waiting to be prompted.
+- **Use gate tasks for shared milestones:** Model a weekly deploy, release, or external PR as its own task so pre-requisites can point into it and every post-deploy follow-up depends on it (`--dep TASK-DEPLOY`). One session can then run the deploy and drain all unblocked follow-ups together.
+- **Surface unblocked work when finishing:** Before closing a task as `Done`, check whether any `Waiting` tasks depend on it and offer to tackle them or promote them to `To Do`.
+
 ### When to Update It
 
 Track any session that creates a branch or commit. Questions, reviews, and exploration that don't produce one don't need a task.

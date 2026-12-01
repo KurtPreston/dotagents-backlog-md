@@ -47,7 +47,7 @@ can. Follow its references and notes:
   whether the default branch already has the change.
 - **People:** whether a Slack thread or email it mentions got a reply, using
   chat and mail MCP servers when they're available.
-- **Other tasks:** whether a dependency or duplicate on the board is Done.
+- **Other tasks:** whether any upstream dependency (`dependencies`) is still open, and whether any other open tasks on the board depend on *this* task (downstream dependents — e.g. post-deploy follow-ups waiting on a release task). Check downstream dependents by scanning `~/Code/tasks/backlog/tasks/*.md` for this task's ID in `dependencies`.
 
 Resolve bare numbers like `app#1234` to full URLs. Note anything you
 couldn't check, and why, rather than guessing.
@@ -62,6 +62,8 @@ In Progress · app · bug · last updated 2026-10-20
 
 Links: [acme/app#5678](https://github.com/acme/app/pull/5678) ·
 [telemetry.py](https://github.com/acme/app/blob/main/backend/telemetry.py)
+Blocked by: TASK-5 (Waiting)   # omit if none
+Unblocks: TASK-12, TASK-14     # omit if none
 
 Goal: One or two sentences on what the task is for.
 
@@ -176,3 +178,7 @@ reopening it.
   as `2026-10-22: PR approved; waiting on the types gate`.
 - Change the task's column only after the user agrees, then record why in
   the same command.
+- **Drain unblocked follow-ups:** When marking a task `Done` (especially a gate
+  such as a weekly deploy or merged PR), list every downstream task whose
+  dependencies are now all `Done` and offer to work through them in the same
+  session (or promote them from `Waiting` to `To Do`).
