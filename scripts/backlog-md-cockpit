@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Serve the Backlog DAG Cockpit on 127.0.0.1 for the launchd job to keep running.
+# Builds the Go binary on first run if needed, checks that the configured port is free,
+# and execs the cockpit with BACKLOG_CWD and config.jsonc.
+# Usage: backlog-md-cockpit [--rebuild]
+set -euo pipefail
+
+# Load the shared setup, which finds the board and reads cockpit settings
+plugin_dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+# shellcheck source=../lib/common.sh
+source "$plugin_dir/lib/common.sh"
+
+[[ -d "$tasks_dir/backlog" ]] || {
+  echo "backlog-md-cockpit: no board in $tasks_dir" >&2
+  exit 1
+}
+
+bin="$plugin_dir/cockpit/backlog-cockpit"
+if [[ "${1:-}" == "--rebuild" || ! -x "$bin" ]]; then
+  if [[ -d "$plugin_dir/cockpit/web/node_modules" ]]; then
+    (cd "$plugin_dir/cockpit/web" && npm run build)
+  fi
+  (cd "$plugin_dir/cockpit" && go build -o "$bin" .)
+fi
+
+if lsof -nP -iTCP:"$COCKPIT_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "backlog-md-cockpit: port $COCKPIT_PORT is already in use" >&2
+  exit 1
+fi
+
+config_file="${BACKLOG_MD_CONFIG:-$plugin_dir/config.jsonc}"
+exec "$bin" \
+  --board "$tasks_dir" \
+  --config "$config_file" \
+  --port "$COCKPIT_PORT" \
+  --sync "$plugin_dir/scripts/backlog-md-sync"

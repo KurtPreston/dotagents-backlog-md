@@ -26,6 +26,20 @@
     "executable": "",
   },
 
+  "cockpit": {
+    // Serve the dense DAG cockpit webapp from a launchd job that starts at login.
+    "enabled": true,
+
+    // The cockpit's port on 127.0.0.1.
+    "port": 6421,
+
+    // Optional PR Shepherd base URL (e.g. "http://127.0.0.1:7790") for live PR status enrichment.
+    "shepherdUrl": "",
+
+    // How often (in seconds) to poll GitHub / PR Shepherd for linked PR states.
+    "pollSeconds": 120,
+  },
+
   "delegation": {
     // What /sidequest does once a task holds its agent brief:
     //   "handoff": print the folder and a prompt for you to start an agent yourself
