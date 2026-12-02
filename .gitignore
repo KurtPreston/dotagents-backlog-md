@@ -3,3 +3,8 @@
 
 # macOS metadata
 .DS_Store
+
+# Cockpit build artifacts
+/cockpit/web/node_modules/
+/cockpit/backlog-cockpit
+
