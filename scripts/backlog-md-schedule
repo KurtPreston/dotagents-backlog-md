@@ -31,7 +31,7 @@ else
 fi
 installed_jobs() {
   local name
-  for name in backlog-md-commit backlog-md-sync backlog-md-browser; do
+  for name in backlog-md-commit backlog-md-sync backlog-md-browser backlog-md-cockpit; do
     [[ -f "$(plist_for "$name")" ]] && echo "$name"
   done
   return 0
@@ -78,6 +78,14 @@ case "${1:-}" in
     else
       remove_job backlog-md-browser
     fi
+
+    # Install or remove the DAG cockpit server
+    if [[ "$COCKPIT_ENABLED" == true ]]; then
+      install_job backlog-md-cockpit
+      echo "backlog-md-schedule: installed $(plist_for backlog-md-cockpit) (http://localhost:$COCKPIT_PORT, log: $(log_for backlog-md-cockpit))"
+    else
+      remove_job backlog-md-cockpit
+    fi
     ;;
 
   uninstall)
@@ -97,7 +105,7 @@ case "${1:-}" in
       else
         echo "not loaded"
       fi
-      [[ "$name" == "$job" || "$name" == backlog-md-browser ]] || echo "sync is $([[ "$SYNC_ENABLED" == true ]] && echo on || echo off); rerun install to switch jobs"
+      [[ "$name" == "$job" || "$name" == backlog-md-browser || "$name" == backlog-md-cockpit ]] || echo "sync is $([[ "$SYNC_ENABLED" == true ]] && echo on || echo off); rerun install to switch jobs"
       if [[ -f "$(log_for "$name")" ]]; then
         tail -n 5 "$(log_for "$name")"
       fi

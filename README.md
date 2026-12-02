@@ -119,3 +119,14 @@ On each other machine, write the same `config.jsonc` and run the same two comman
 Only `queue` adds the label, so a watcher never starts a second agent on a task that was launched or handed off. `/sidequest --now`, `--queue`, or `--handoff` overrides the mode for one task.
 
 A watcher usually moves a finished task to Waiting with its pull request, and merging the pull request doesn't move the task again. So tasks that depend on it would wait forever. Run `backlog-close-merged` on a schedule on the watcher's machine to close them out. It looks up pull requests with `gh`, using the account `github.accounts` in `config.jsonc` names for the repository's owner, or `gh`'s active account.
+
+## DAG Cockpit
+
+`backlog-md-cockpit` serves a high-density local web UI (Go server embedding a TypeScript/React/Vite frontend) on `http://127.0.0.1:6421` by default, alongside `backlog-md-browser`.
+
+- **Queue view:** Pins unblocked tasks (all dependencies Done, linked PR merged, or unread reports) at the top, followed by In Progress, To Do, Blocked, and Waiting rows with age badges, inline dependency chips, PR status pills, status toggles, and one-click `/task TASK-N` copy.
+- **Chains view:** Renders each connected dependency component as a compact left-to-right stage card.
+- **Graph view:** Renders a layered SVG DAG with hover path highlighting and click-to-inspect details.
+
+Configure `cockpit` in `config.jsonc` (`enabled`, `port`, `shepherdUrl`, `pollSeconds`), run `./install.sh` in `dotagents`, and install the `launchd` service with `~/.agents/bin/backlog-md-schedule install`. To rebuild the frontend and binary after edits, run `~/.agents/bin/backlog-md-cockpit --rebuild`.
+
