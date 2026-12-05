@@ -2,6 +2,18 @@
 
 I keep one task list for all my work, coding and otherwise, in `~/Code/tasks`. It's managed with [Backlog.md](https://github.com/MrLesk/Backlog.md) (the `backlog` CLI), and it's how I see at a glance what's left to do, what's in progress, and what I'm waiting on.
 
+### Availability
+
+Remote sessions (such as Zed remote hosts or containers) may inherit these rules without having Backlog.md set up. Before running any `backlog` or `backlog-md-sync` command, check once whether task tracking is enabled and available in this environment:
+
+```sh
+[ "${BACKLOG_DISABLE:-0}" != "1" ] && [ ! -e ~/.no-backlog ] && command -v backlog >/dev/null && [ -d ~/Code/tasks ]
+```
+
+- If that check fails, skip all Backlog.md task tracking silently for the rest of the session. Do not install `backlog`, create `~/Code/tasks`, or ask to set it up.
+- If a backlog skill (such as `/task`, `/sidequest`, or `/backlog-triage`) is explicitly invoked when the check fails, report that `backlog` or `~/Code/tasks` isn't available on this host and stop.
+- Set `BACKLOG_DISABLE=1` in the environment or create `~/.no-backlog` on a host to opt out even when `backlog` is installed.
+
 Run `backlog` from any project by pointing it at that folder, and pass `--plain` for readable text output. My interactive shells set `BACKLOG_CWD` in `~/.localrc`, but agent shells may not load it, so always pass it explicitly:
 
 ```sh
@@ -17,7 +29,7 @@ BACKLOG_CWD=~/Code/tasks backlog task edit TASK-7 -s Done --final-summary "Added
 - Change tasks only through `backlog` commands, not by editing the files, so their metadata stays valid.
 - Give each task a short title of about six words or fewer that names the work, such as "Sync task board across machines". The title becomes the task's filename and appears in every commit about the task.
 - Never `git commit` in `~/Code/tasks` by hand. Scripts commit it, as described under Syncing.
-- If a sandbox blocks writing to `~/Code/tasks`, ask me for access rather than skipping the update.
+- When `backlog` is installed and `~/Code/tasks` exists, if a sandbox blocks writing to `~/Code/tasks`, ask me for access rather than skipping the update.
 
 ### Keeping Backlog.md Tasks Private
 
