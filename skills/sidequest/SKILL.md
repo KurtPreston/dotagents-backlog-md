@@ -50,7 +50,8 @@ Branch: rename-legacy-module
 Goal: …
 ```
 
-- `Repo:` is the GitHub `owner/name`. `Branch:` is a new branch named per the
+- `Repo:` is `owner/name` (or `gitea:owner/name` / `github:owner/name` when a
+  watcher handles multiple git hosts). `Branch:` is a new branch named per the
   branch-name rules, such as with a `compass-` prefix for Compass work in yolo.
   The `Branch:` line must contain only the branch name, with no prose,
   parentheses, or `(new)` annotations, because watchers parse the whole value
@@ -102,8 +103,13 @@ BACKLOG_CWD=~/Code/tasks backlog task edit TASK-7 -s "To Do" --add-label agent \
   --plan "$BRIEF" --append-notes "Sidequest: queued for an agent" --plain
 ```
 
-A watcher starts the task once every task it depends on is Done. If any
-aren't, say it will wait for them.
+A board watcher or CI dispatcher starts the task once every task it depends on
+is Done. If any aren't, say it will wait for them.
+
+When queued tasks run inside isolated Linux containers:
+- Add `--add-label gpu-browser` when a task needs a host GPU browser bridge.
+- If a task requires macOS-only tools or host-local services, use `--now`
+  (`launch`) or `--handoff` instead of `--queue`.
 
 ### launch
 
