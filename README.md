@@ -7,7 +7,7 @@ A [dotagents](https://github.com/KurtPreston/dotagents) plugin for tracking all 
 ```sh
 brew install backlog-md
 npm install -g @github/copilot   # then run `copilot login` once
-cd ~/Code/dotagents && ./install.sh
+cd ~/Code/dotagents && ./install.sh --add https://github.com/KurtPreston/dotagents-backlog-md.git
 ~/.agents/bin/backlog-md-schedule install
 ```
 
