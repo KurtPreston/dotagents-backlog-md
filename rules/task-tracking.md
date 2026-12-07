@@ -1,32 +1,55 @@
 ## Task Tracking
 
-I track all work in one private [Backlog.md](https://github.com/MrLesk/Backlog.md) board at `~/Code/tasks`.
+I keep one task list for all my work, coding and otherwise, in a [Backlog.md](https://github.com/MrLesk/Backlog.md) board at `~/Code/tasks`. It's how I see at a glance what's left, what's in progress, and what I'm waiting on, so keep it current.
 
-### Availability & CLI
+### Using the Board
 
-Check once per session before running `backlog` or `backlog-md-sync`:
+Some hosts, such as remote dev boxes, inherit these rules without the board. Check once per session before using it:
 
 ```sh
 [ "${BACKLOG_DISABLE:-0}" != "1" ] && [ ! -e ~/.no-backlog ] && command -v backlog >/dev/null && [ -d ~/Code/tasks ]
 ```
 
-If that fails, skip Backlog.md silently (or report it's unavailable if a backlog skill was explicitly invoked). Otherwise always pass `BACKLOG_CWD=~/Code/tasks` and `--plain`:
+If the check fails, skip task tracking silently, and don't try to set it up. If a backlog skill was invoked explicitly, say the board isn't available here and stop.
 
-- Change tasks only via `backlog` commands (never hand-edit task files or hand-run `git commit` in `~/Code/tasks`). If a sandbox blocks writes to `~/Code/tasks`, ask for access.
-- Keep titles short (~6 words max; they become filenames and commit messages).
-- **Sync:** Run `BACKLOG_CWD=~/Code/tasks ~/.agents/bin/backlog-md-sync --pull` before reading or creating tasks, and `BACKLOG_CWD=~/Code/tasks ~/.agents/bin/backlog-md-sync` after a batch of edits. Unreachable remotes are non-fatal; on an unmerged conflict, stop and tell me.
-- **Keep private:** Never mention Backlog.md task IDs (`TASK-147`) or titles in PRs, commits, branch names, code comments, issues, or messages others read. Describe the work and link shared trackers (GitHub/Linear) instead.
+Otherwise, change tasks only through `backlog`, so their metadata stays valid. Agent shells don't load my `BACKLOG_CWD`, so pass it, along with `--plain` for readable output:
 
-### Workflow & Columns
+```sh
+BACKLOG_CWD=~/Code/tasks backlog search "board sync" --status "To Do,In Progress,Waiting" --plain
+BACKLOG_CWD=~/Code/tasks backlog task create "Sync task board across machines" -s "In Progress" -l dotagents --plain
+BACKLOG_CWD=~/Code/tasks backlog task edit TASK-7 --add-ref https://github.com/acme/app/pull/1234 --append-notes "Links:
+- Fix the docs site build: https://github.com/acme/app/pull/1234" --plain
+BACKLOG_CWD=~/Code/tasks backlog task edit TASK-7 -s Done --final-summary "Added the sync job." --plain
+```
 
-Track any session that creates a branch or commit (read-only questions/reviews don't need a task). Offer to add non-code to-dos I mention (with `--due-date YYYY-MM-DD` if dated).
+- Keep titles to about six words that name the work. Titles become filenames and appear in every commit about the task.
+- Sync with `~/.agents/bin/backlog-md-sync --pull` before first reading the board and before creating a task, and with `~/.agents/bin/backlog-md-sync` after a batch of edits, passing `BACKLOG_CWD` to both. The script does nothing when sync is off, so run it either way. If it reports a conflict it couldn't merge, tell me and leave the board alone. Never `git commit` in `~/Code/tasks` yourself.
+- If a sandbox blocks writing to `~/Code/tasks`, ask me for access rather than skipping the update.
 
-- **Columns (decided by whose move it is):** `To Do` (my move, not active), `In Progress` (active now), `Waiting` (blocked on someone/something else, e.g. PR in review or dependency), `Done` (finished).
-- **Start:** Reuse a matching open task or create one in `In Progress` labeled with the repo name (plus `--project` if a rule names one).
-- **During:** Append notes for key decisions/state; record deferred work or follow-ups as new `To Do` tasks.
-- **Finish:** Move to `Done` with `--final-summary`, or to `Waiting` with the PR/blocker linked and noted, or leave `In Progress` with where you stopped.
-- **Reports (research/audits):** Never mark unread reports `Done` or `Waiting` (weekly archive sweeps `Done`). Write findings starting with a one-line headline into notes or a linked board doc, leave in `To Do`, clear assignee, remove the agent queue label, and add `-l report`.
-- **Links:** Pass bare full URLs via repeatable `--ref` / `--add-ref` (never comma-joined), and append a `Links:` block (`- Title: URL`) in notes so titles stay readable.
-- **Dependencies:** Model ordering with repeatable `--dep TASK-ID`. Proactively propose `Waiting` follow-ups for post-merge/post-deploy work, use gate tasks for shared milestones, and surface unblocked `Waiting` tasks before closing a blocker as `Done`.
-- **Delegation:** When asked to delegate/hand off/assign work to an agent, use the `sidequest` skill.
+### Columns
 
+The column says whose move it is. **To Do** means the next step is mine but no one is on it, **In Progress** means someone is working on it now, **Waiting** means the next step belongs to someone or something else, and **Done** means finished. A pull request with review comments to answer is my move, so it goes in To Do, not Waiting.
+
+### Keeping a Task Current
+
+Track any session that creates a branch or commit. Questions, reviews, and exploration don't need a task.
+
+1. **Before starting,** reuse a matching open task, or create one. Set it In Progress and label it with the repository's name, plus `--project` if another rule names one.
+2. **While working,** append notes on decisions and where things stand. Record deferred work, unfixed review findings, and promised follow-ups as their own tasks rather than leaving them in the conversation.
+3. **When finishing,** set it Done with a one- or two-sentence summary. If it's waiting on someone, move it to Waiting with a note on who or what. If it's unfinished, leave it In Progress with a note on where it stopped.
+
+When I mention something non-code I need to do, such as replying to someone, offer to add it as a To Do task, with `--due-date` if it has a deadline.
+
+**Reports** finish differently. A task whose output is findings, such as research or an audit, is worth nothing until I've read it, and the weekly archive sweeps Done. So write the findings into the task's notes, or a board doc they link to, starting with a one-line headline. Then leave it in To Do with the `report` label, clear its assignee, and remove any agent queue label.
+
+### Links and Dependencies
+
+Anyone picking up a task later should be able to open everything it came from without searching. Add its pull requests, issues, threads, and key docs as references when they appear. Make each reference a bare full URL, since the web board only links those, and repeat `--ref` or `--add-ref` per link, since `backlog` splits values on commas. Title them in a `Links:` block in the notes, as in the example above.
+
+Model order between tasks with `--dep TASK-ID` rather than burying follow-ups in notes. When work has to wait on a merge, deploy, or another task, offer to create a Waiting task that depends on it. For a milestone many tasks share, such as a deploy, make one gate task they all depend on. Before closing a task, check for Waiting tasks that depend on it and offer to pick them up.
+
+To hand a task to an agent, use the `sidequest` skill.
+
+### Keeping the Board Private
+
+No one else can see the board, so its task IDs and titles mean nothing to anyone else. Never mention them in anything others read, such as pull requests, commits, branch names, code comments, issues, or messages. Describe the work, and link the shared ticket or thread it came from instead. Adding a pull request's URL to its task is fine.

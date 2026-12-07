@@ -4,11 +4,11 @@ Setup and maintenance details for `dotagents-backlog-md` beyond the [README](../
 
 ## Scheduling (`launchd`)
 
-`backlog-md-schedule` manages launchd jobs (macOS) so missed runs fire on wake:
+`backlog-md-schedule` uses launchd rather than cron, so a run missed while the Mac sleeps happens on wake. A missed or failed run loses nothing, since the next one commits every change since the last.
 
-- `backlog-md-commit` (nightly at 23:55) or `backlog-md-sync` (login + every 15 minutes when sync is enabled).
-- `backlog-md-browser` (web board on `browser.port`, default `6420`, restarted if it exits).
-- `backlog-md-cockpit` (DAG Cockpit on `cockpit.port`, default `6421`).
+- `backlog-md-commit` runs nightly at 23:55 and commits the day's changes with a message Copilot CLI writes. When sync is on, `backlog-md-sync` runs instead, at login and every 15 minutes.
+- `backlog-md-browser` serves the web board on `browser.port` (default `6420`) and restarts if it exits.
+- `backlog-md-cockpit` serves the DAG Cockpit on `cockpit.port` (default `6421`).
 
 ```sh
 ~/.agents/bin/backlog-md-schedule install    # snapshots current PATH and config.jsonc
@@ -29,9 +29,11 @@ Synced mode (off by default) keeps `~/Code/tasks` in step across machines via a 
 
 Behavior:
 
-- Each edit commits with a plain message (`TASK-N Title: From → To`); unreachable remotes leave commits local until the next run.
-- **Duplicate IDs** created offline are auto-renumbered locally (updating local `--dep` references); the remote copy keeps its ID.
-- **Same-task edits** are merged via Copilot CLI if the result is conflict-free and valid; otherwise rebase aborts for manual `git -C ~/Code/tasks pull --rebase`.
+- Each change gets its own plain commit, such as `TASK-6 Board-sync: To Do → In Progress`. An unreachable remote isn't an error; commits wait for a later run.
+- Backlog.md's `remote_operations` setting is on, so new task IDs account for tasks other machines pushed.
+- **Duplicate IDs** from two machines working offline: the remote's copy keeps its ID, and the local one moves to the next free ID, along with local tasks that depend on it. This is the one place the plugin edits task files directly.
+- **The same task edited on two machines:** Copilot CLI merges the file, keeping both sides' notes. The result is used only if it has no conflict markers and Backlog.md can still read it.
+- **Anything else** aborts the rebase, so the board keeps this machine's version, and the script names the files to resolve with `git -C ~/Code/tasks pull --rebase`.
 
 ## Delegating to agents
 
@@ -41,7 +43,9 @@ Behavior:
 - `launch` — runs `delegation.command` detached in the repo checkout, logging to `~/.local/state/backlog-md/sidequests/`.
 - `queue` — adds `delegation.label` (default `agent`) in To Do for an external board watcher (e.g. `docent`).
 
-Override per task with `/sidequest --now`, `--queue`, or `--handoff`. On a watcher machine, schedule `backlog-close-merged` to move Waiting queued tasks to Done once their PR merges (or back to To Do with `agent-failed` if closed unmerged).
+Override the mode for one task with `/sidequest --now`, `--queue`, or `--handoff`. Only `queue` adds the label, so a watcher never starts a second agent on a task that was launched or handed off. Turn on sync so a watcher sees tasks queued on other machines.
+
+A watcher usually leaves a finished task in Waiting with its pull request, and nothing moves it when the pull request merges, so tasks that depend on it would wait forever. Schedule `backlog-close-merged` on the watcher's machine. It moves those tasks to Done once their pull request merges, or back to To Do with `agent-failed` if it closed unmerged. It uses the `gh` account that `github.accounts` in `config.jsonc` names for the repository's owner.
 
 ## Serving the web board from a fork
 

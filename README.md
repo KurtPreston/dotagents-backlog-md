@@ -11,7 +11,11 @@ cd ~/Code/dotagents && ./install.sh
 ~/.agents/bin/backlog-md-schedule install
 ```
 
-Initialize `~/Code/tasks` with `backlog init` and columns `To Do`, `In Progress`, `Waiting`, `Done` (default `To Do`). Export `BACKLOG_CWD=~/Code/tasks` in `~/.localrc` so interactive `backlog` commands target it from any directory (use `BACKLOG_CWD=.` for a repo-local board). Machine-specific settings live in git-ignored `config.jsonc` (copy from `config.example.jsonc`).
+The board is a git repository made with `backlog init`, with the columns `To Do`, `In Progress`, `Waiting`, and `Done`. Waiting holds tasks whose next step belongs to someone else, such as a pull request in review.
+
+Add `export BACKLOG_CWD=~/Code/tasks` to `~/.localrc` so plain `backlog` commands use the board from any folder. Prefix `BACKLOG_CWD=.` to use a repository's own board instead. Agent shells and launchd jobs don't load `~/.localrc`, so the rule has agents pass `BACKLOG_CWD` themselves.
+
+Each machine's settings, such as ports, sync, and delegation, go in `config.jsonc`, copied from `config.example.jsonc`. Git ignores it.
 
 ## Usage
 
@@ -20,19 +24,23 @@ backlog task list --plain   # text list by column
 backlog board               # terminal Kanban board
 ```
 
-- **Web board:** http://localhost:6420/board (managed by `backlog-md-schedule`).
-- **DAG Cockpit:** http://127.0.0.1:6421 — high-density Queue, Chains, and SVG Graph UI (configure under `cockpit` in `config.jsonc`; rebuild with `~/.agents/bin/backlog-md-cockpit --rebuild`).
+`backlog-md-schedule install` also keeps two local web apps running:
+
+- The Backlog.md web board, at http://localhost:6420/board.
+- The DAG Cockpit, at http://127.0.0.1:6421, which shows unblocked work first and draws the dependency graph between tasks. Rebuild it after editing with `~/.agents/bin/backlog-md-cockpit --rebuild`.
 
 ## Skills
 
-- `/task <id or query>` — pick up a task and act on its column (plan To Do, resume In Progress, unblock Waiting, verify Done).
-- `/backlog-triage` — archive prior weeks' Done tasks, surface failed/running/queued agent work and unread `report` tasks, and triage Waiting/To Do items.
-- `/sidequest [--now | --queue | --handoff]` — write an agent brief into a task and hand off, launch, or queue it.
-- `/campaign` — break multi-PR work into a dependency graph of tasks with test checkpoints and run it in waves.
-- `/weekly-review` — generate a weekly retrospective from the board, git history, agent sessions, and PRs.
+- `/task`: pick up one task and take its next step.
+- `/backlog-triage`: clear out last week's Done tasks, check on agent work, and decide what to do with each Waiting task.
+- `/sidequest`: hand a task to an agent by writing it a brief.
+- `/campaign`: run work too big for one pull request as waves of agent tasks.
+- `/weekly-review`: look back at the week and suggest changes to habits and tooling.
 
-## Operations
+## More
 
-See [docs/operations.md](docs/operations.md) for `launchd` scheduling, multi-machine git sync and conflict resolution, agent delegation modes, and serving the web board from a fork.
+- [docs/operations.md](docs/operations.md): scheduled jobs, syncing between machines, delegation modes, and serving the board from a fork.
+- [docs/best-practices.md](docs/best-practices.md): design decisions to read before changing this plugin.
 
+Each `tests/run-*` script runs one script's tests against temporary boards, in a few seconds.
 
