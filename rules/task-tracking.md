@@ -44,7 +44,7 @@ When I mention something non-code I need to do, such as replying to someone, off
 
 ### Links and Dependencies
 
-Anyone picking up a task later should be able to open everything it came from without searching. Add its pull requests, issues, threads, and key docs as references when they appear. Make each reference a bare full URL, since the web board only links those, and repeat `--ref` or `--add-ref` per link, since `backlog` splits values on commas. Title them in a `Links:` block in the notes, as in the example above.
+Anyone picking up a task later should be able to open everything it came from without searching. When creating a task, note where the ask originated whenever it's identifiable — such as a ticket, a Slack thread, or a request from a meeting — and add its pull requests, issues, threads, and key docs as references when they appear. Make each reference a bare full URL, since the web board only links those, and repeat `--ref` or `--add-ref` per link, since `backlog` splits values on commas. Title them in a `Links:` block in the notes, as in the example above.
 
 Model order between tasks with `--dep TASK-ID` rather than burying follow-ups in notes. When work has to wait on a merge, deploy, or another task, offer to create a Waiting task that depends on it. For a milestone many tasks share, such as a deploy, make one gate task they all depend on. Before closing a task, check for Waiting tasks that depend on it and offer to pick them up.
 
