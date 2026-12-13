@@ -123,12 +123,15 @@ Show the user the graph and ask for approval before creating story tasks.
 
 ## 5. Queue the next wave
 
-For each story in the wave, create a task as a subtask of the campaign
-(`--parent`), labeled with its repository and with its checkpoint kind
-(`visual`, `playtest`) when it has one. Then hand it off with `/sidequest`'s
-steps 2–4 in `queue` mode: a self-contained brief starting with `Repo:` and
-`Branch:` lines, its edges as `--dep`, and the queue label. Each brief also
-says:
+Load the `sidequest` skill before queueing a wave, so you use its exact brief
+format and labels. For each story in the wave, create a task as a subtask of
+the campaign (`--parent`), labeled with its repository and with its checkpoint
+kind (`visual`, `playtest`) when it has one. Then hand it off with
+`/sidequest`'s steps 2–4 in `queue` mode: put the self-contained brief in the
+task's Implementation Plan (`--plan`, not `-d` — watchers parse `Repo:` and
+`Branch:` from `--plan`), starting with `Repo: owner/name` and `Branch:` lines,
+with its edges as `--dep`, the queue label, and any runner-capability labels
+the story needs (such as `gpu-browser`). Each brief also says:
 
 - The campaign it belongs to and what its neighbours build, so it stays in its
   own scope and doesn't anticipate theirs.
