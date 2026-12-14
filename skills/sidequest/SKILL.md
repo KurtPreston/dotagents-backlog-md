@@ -112,6 +112,9 @@ is Done. If any aren't, say it will wait for them.
 
 When queued tasks run inside isolated Linux containers:
 - Add `--add-label gpu-browser` when a task needs a host GPU browser bridge.
+- To override the runner's default AI model for a task, add a `Model: <model-id>`
+  header line (alongside `Repo:` and `Branch:`) or `--add-label model:<model-id>`
+  (`Model:` takes precedence).
 - If a task requires macOS-only tools or host-local services, use `--now`
   (`launch`) or `--handoff` instead of `--queue`.
 
