@@ -27,7 +27,7 @@ backlog board               # terminal Kanban board
 `backlog-md-schedule install` also keeps two local web apps running:
 
 - The Backlog.md web board, at http://localhost:6420/board.
-- The DAG Cockpit, at http://127.0.0.1:6421, which shows unblocked work first and draws the dependency graph between tasks. Rebuild it after editing with `~/.agents/bin/backlog-md-cockpit --rebuild`.
+- The DAG Cockpit opens to [Queue](http://127.0.0.1:6421/queue) for unblocked work first. Bookmark [Chains](http://127.0.0.1:6421/chains) or [Graph](http://127.0.0.1:6421/graph) to open directly to task dependencies. Rebuild it after editing with `~/.agents/bin/backlog-md-cockpit --rebuild`.
 
 ## Skills
 

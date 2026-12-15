@@ -16,16 +16,37 @@ const BUCKET_TABS: { key: Bucket | "open"; label: string; countKey?: keyof Board
   { key: "done", label: "DONE", countKey: "done" },
 ];
 
+const VIEWS = ["queue", "chains", "graph"] as const;
+
+function currentView(): ViewMode {
+  const path = window.location.pathname.replace(/\/$/, "");
+  return VIEWS.find((mode) => path === `/${mode}`) ?? "queue";
+}
+
 export function App() {
   const [board, setBoard] = useState<BoardSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<ViewMode>("queue");
+  const [view, setView] = useState(currentView);
   const [bucketFilter, setBucketFilter] = useState<Bucket | "open">("open");
   const [projectFilter, setProjectFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Keep filters in memory while navigating between views.
+  function navigate(mode: ViewMode) {
+    if (window.location.pathname !== `/${mode}`) {
+      window.history.pushState(null, "", `/${mode}`);
+      setView(mode);
+    }
+  }
+
+  useEffect(() => {
+    const onPopState = () => setView(currentView());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   // Poll /api/board every 15 seconds so edits from CLI/agents appear live
   const load = useCallback(async () => {
@@ -132,18 +153,24 @@ export function App() {
 
         <div className="top-bar-right">
           {/* View mode toggle: Queue | Chains | Graph */}
-          <div className="segmented">
-            {(["queue", "chains", "graph"] as ViewMode[]).map((mode) => (
-              <button
+          <nav className="segmented" aria-label="Cockpit views">
+            {VIEWS.map((mode) => (
+              <a
                 key={mode}
-                type="button"
+                href={`/${mode}`}
+                aria-current={view === mode ? "page" : undefined}
                 className={`seg-btn ${view === mode ? "active" : ""}`}
-                onClick={() => setView(mode)}
+                onClick={(event) => {
+                  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                    event.preventDefault();
+                    navigate(mode);
+                  }
+                }}
               >
                 {mode === "queue" ? "Queue" : mode === "chains" ? "Chains" : "Graph"}
-              </button>
+              </a>
             ))}
-          </div>
+          </nav>
 
           <button
             type="button"
@@ -194,7 +221,7 @@ export function App() {
                   className={`bucket-tab tab-${tab.key} ${active ? "active" : ""}`}
                   onClick={() => {
                     setBucketFilter(tab.key);
-                    setView("queue");
+                    navigate("queue");
                   }}
                 >
                   {tab.label} <strong>{count}</strong>
