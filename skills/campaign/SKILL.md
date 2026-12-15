@@ -119,7 +119,10 @@ name and `campaign`, In Progress. Its description holds:
 Its notes are the campaign's log: append what landed, what each checkpoint
 decided, and how later waves changed.
 
-Show the user the graph and ask for approval before creating story tasks.
+Show the user the graph as a visual DAG (such as a Mermaid or ASCII diagram
+showing waves, stories, checkpoints, and `needs` vs. `conflicts` edges) and ask
+for approval before creating story tasks, so the shape and parallelism are clear
+at a glance.
 
 ## 5. Queue the next wave
 
@@ -147,22 +150,38 @@ wave's stories depend on it.
 A `design` story isn't queued: list its question on the checkpoint, and write
 its brief once the user decides.
 
-## 6. Steer between waves
+Once the wave is queued, don't end the turn unless the user asked to fire and
+forget — move straight into step 6 and monitor the wave until there is
+something for the user to do.
 
-Resuming a campaign starts here. Read the campaign task and its subtasks, then:
+## 6. Monitor and steer a wave
 
-- **Running:** report each story's column, its pull request, and its review
-  state. Stories in Waiting are in review.
-- **Failed:** a story whose agent run failed is back in To Do with a failure
-  label. Read its notes, then rewrite its brief, split it, or take it over, as
-  the user prefers.
-- **Ready to land:** when a wave's pull requests have passed review, land them
-  together with `/land-prs`, which sets each story's task Done on merge. Land
-  in the graph's order, so later merges take earlier ones in.
-- **At a checkpoint:** once its stories have landed, tell the user it's ready,
-  with its test sheet. Record their feedback in the campaign task's notes,
-  turn fixes into new stories, replan the next wave from what was learned, and
-  return to step 5.
+Resuming a campaign starts here. Stay active and watch the wave rather than
+handing control back right away, so the user sees an active-work indicator in
+their editor until they actually need to act, instead of manually polling the
+thread.
+
+Poll the board (`backlog-md-sync --pull` and each wave subtask's status,
+labels, and PR state) on a steady interval (every 1–2 minutes), printing a
+short progress line only when a story changes state. While watching, advance
+anything the project lets you handle on your own, and hand control back to the
+user only when their input is needed:
+
+- **Failed or blocked:** a story whose agent run failed is back in To Do with a
+  failure label, or an agent hit a question it can't answer. Stop and report
+  its notes so the user can rewrite the brief, split it, or take it over.
+- **Ready for review or merge:** when a wave's pull requests are up and waiting
+  on the user — such as draft pull requests to review/ready, or repositories
+  that require human approval or merge — stop and report them with links and
+  status.
+- **Ready to auto-land:** in projects where automated landing is appropriate
+  and the user doesn't need to review each pull request first, land them in the
+  graph's order with `/land-prs` (which marks each story Done on merge) and
+  keep monitoring until the wave finishes.
+- **At a checkpoint:** once the wave's stories have landed, stop and tell the
+  user the checkpoint is ready, with its test sheet. After they test, record
+  their feedback in the campaign task's notes, turn fixes into new stories,
+  replan the next wave from what was learned, and return to step 5.
 
 Never mark a checkpoint Done for the user, and never merge without their say
 where the project requires it.
