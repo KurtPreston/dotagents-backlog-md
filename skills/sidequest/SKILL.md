@@ -1,6 +1,6 @@
 ---
 name: sidequest
-description: Hand a task to an agent without leaving the current work — find or create its task on the Backlog.md board in ~/Code/tasks, write a self-contained brief into it, then queue it for a board watcher, launch a background agent, or print a prompt to start one, as this machine's delegation mode says. Use when the user runs /sidequest, or asks to delegate, hand off, or assign a task to an agent, or to have an agent pick something up.
+description: Delegate a task to an agent via the Backlog.md board in ~/Code/tasks using this machine's delegation mode. Use for /sidequest or when handing off/assigning work to an agent.
 ---
 
 # Sidequest

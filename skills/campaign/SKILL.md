@@ -1,6 +1,6 @@
 ---
 name: campaign
-description: Plan and steer a body of work too large for one pull request across several agents working in parallel — break it into focused stories, order them as a dependency graph on the Backlog.md board in ~/Code/tasks, mark the checkpoints where the user tests before work goes further, queue each wave for agents through /sidequest, and land and replan between waves. Use when the user runs /campaign, or asks to run several threads of work at once, to plan work for multiple agents or worktrees, or to resume or advance a campaign.
+description: Plan and steer multi-PR work across parallel agents using a Backlog.md dependency graph and /sidequest waves. Use for /campaign, multi-agent work, or resuming a campaign.
 ---
 
 # Campaign

@@ -1,6 +1,6 @@
 ---
 name: task
-description: Pick up one task from the user's Backlog.md board in ~/Code/tasks, by number, name, or description, read its context, and take the next step for its column — propose a plan for To Do, find the live session or where work stopped for In Progress, check whether a Waiting task is still blocked and how to unblock it, or confirm a Done task. Use when the user runs /task or asks to pick up, resume, or check on a specific task.
+description: Pick up a task from the Backlog.md board in ~/Code/tasks and take the next step for its column. Use for /task or when asked to pick up, resume, or check on a specific task.
 ---
 
 # Task
