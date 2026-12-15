@@ -1,6 +1,6 @@
 ---
 name: backlog-triage
-description: Archive Done tasks from before this week, surface failed, running, and queued agent work, raise high-priority tasks untouched for 3+ days, then walk the user through every Waiting task on their Backlog.md board in ~/Code/tasks and optionally their non-queued To Do tasks, one at a time, deciding each one's fate. Use when the user runs /backlog-triage or asks to triage, review, or clean up their board or what they're waiting on.
+description: Triage the Backlog.md board in ~/Code/tasks — archive old Done tasks, surface stalled or agent work, and walk through Waiting/To Do items. Use for /backlog-triage or board cleanup.
 ---
 
 # Backlog Triage

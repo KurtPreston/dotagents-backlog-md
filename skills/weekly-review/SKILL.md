@@ -1,6 +1,6 @@
 ---
 name: weekly-review
-description: Run a weekly retrospective of the user's work from their Backlog.md board in ~/Code/tasks, their agent session history, their pull requests, and any chat, calendar, ticket, or planning servers they have — what got done, what moved fast or stalled, whether it matched priorities, and what slowed it down — then recommend rule and skill changes, habits, and bigger shifts for next week, and save the review on the board. Use when the user runs /weekly-review or asks for a weekly review, a retrospective, or how their week went.
+description: Run a weekly retrospective from Backlog.md, session history, PRs, and connected tools, then save recommendations to the board. Use for /weekly-review or a weekly recap/retro.
 ---
 
 # Weekly Review
