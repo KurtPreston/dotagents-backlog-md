@@ -17,3 +17,10 @@ Done or Waiting, and the findings then sat unread or were archived with the
 week's Done tasks. The label gives `/backlog-triage` and morning routines one
 list of findings to read, and the user removes it once they've decided what
 the report means.
+
+## Resuming pull request work
+
+Record [session roles](../rules/task-tracking.md#links-and-dependencies) on
+the private task when the work happens. A session can start outside the
+repository or switch worktrees, and the person answering a review may need
+the fixer conversation rather than the one that opened the PR.
