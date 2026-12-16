@@ -46,6 +46,19 @@ When I mention something non-code I need to do, such as replying to someone, off
 
 Anyone picking up a task later should be able to open everything it came from without searching. When creating a task, note where the ask originated whenever it's identifiable — such as a ticket, a Slack thread, or a request from a meeting — and add its pull requests, issues, threads, and key docs as references when they appear. Make each reference a bare full URL, since the web board only links those, and repeat `--ref` or `--add-ref` per link, since `backlog` splits values on commas. Title them in a `Links:` block in the notes, as in the example above.
 
+As soon as you work on a tracked task, append `Session: <provider> <thread-id> <host>` to its private notes, once per thread per task. For example: `Session: copilot 12345678-1234-4567-89ab-123456789abc laptop`. Include planning and investigation, even if there's never a branch or PR. Skip passing mentions. Use only a verified resume ID and host, never a guess based on a branch or title.
+
+If a session opens a PR (`author`), coordinates it (`manager`), or works on fixes (`fixer`), also append this block once per PR, session and role. Use the PR reference URL and keep the field order and indentation.
+
+```yaml
+Pull requests:
+  - url: https://github.com/acme/app/pull/1234
+    provider: copilot
+    session: 12345678-1234-4567-89ab-123456789abc
+    host: laptop
+    role: author
+```
+
 Model order between tasks with `--dep TASK-ID` rather than burying follow-ups in notes. When work has to wait on a merge, deploy, or another task, offer to create a Waiting task that depends on it. For a milestone many tasks share, such as a deploy, make one gate task they all depend on. Before closing a task, check for Waiting tasks that depend on it and offer to pick them up.
 
 To hand a task to an agent, use the `sidequest` skill.
