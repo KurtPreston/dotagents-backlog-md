@@ -37,6 +37,13 @@ backlog board               # terminal Kanban board
 - `/campaign`: run work too big for one pull request as waves of agent tasks.
 - `/weekly-review`: look back at the week and suggest changes to habits and tooling.
 
+If you run a read-only campaign dashboard for this board, set
+`campaign.dashboardPort` in `config.jsonc` to its loopback port. After
+queueing or resuming, `/campaign` links to `/campaigns/{parentID}` and
+reads `GET /api/campaigns/{parentID}/summary` once. The service should
+return a short `text/plain` line only when current. Leave the port unset
+to skip both. Monitoring and delegation work the same either way.
+
 ## More
 
 - [docs/operations.md](docs/operations.md): scheduled jobs, syncing between machines, delegation modes, and serving the board from a fork.
