@@ -40,6 +40,12 @@
     "pollSeconds": 120,
   },
 
+  // Optional read-only campaign dashboard for this board on 127.0.0.1.
+  // Leave unset unless the service supports the campaign summary contract.
+  "campaign": {
+    "dashboardPort": null,
+  },
+
   "delegation": {
     // What /sidequest does once a task holds its agent brief:
     //   "handoff": print the folder and a prompt for you to start an agent yourself
